@@ -1,145 +1,514 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>每日對帳小工具</title>
+
   <style>
     :root{
-      --bg:#f4f5f7; --card:#fff; --text:#1f2328; --muted:#6b7280;
-      --line:#d9dde3; --accent:#111827; --ok:#166534; --bad:#b91c1c;
+      --bg:#f4f5f7;
+      --card:#ffffff;
+      --text:#1f2328;
+      --muted:#6b7280;
+      --line:#d9dde3;
+      --accent:#111827;
+      --ok:#166534;
+      --bad:#b91c1c;
     }
-    *{box-sizing:border-box}
-    html{-webkit-text-size-adjust:100%}
+
+    *{
+      box-sizing:border-box;
+    }
+
+    html{
+      -webkit-text-size-adjust:100%;
+    }
+
     body{
-      margin:0;background:var(--bg);color:var(--text);
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC",sans-serif;
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,
+      "Segoe UI","PingFang TC","Noto Sans TC",sans-serif;
     }
-    button,input{font:inherit}
-    .wrap{width:min(100%,520px);margin:0 auto;padding:12px 10px calc(34px + env(safe-area-inset-bottom))}
-    h1{font-size:22px;line-height:1.25;margin:6px 0 12px;text-align:center}
+
+    button,input{
+      font:inherit;
+    }
+
+    .wrap{
+      width:min(100%,520px);
+      margin:0 auto;
+      padding:12px 10px calc(34px + env(safe-area-inset-bottom));
+    }
+
+    h1{
+      font-size:22px;
+      line-height:1.25;
+      margin:6px 0 12px;
+      text-align:center;
+    }
+
     .card{
-      background:var(--card);border:1px solid var(--line);border-radius:14px;
-      padding:12px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.03)
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      margin-bottom:12px;
+      box-shadow:0 1px 2px rgba(0,0,0,.03);
     }
-    .section-title{font-size:16px;font-weight:800;margin:1px 0 10px;color:#374151}
+
+    .section-title{
+      font-size:16px;
+      font-weight:800;
+      margin:1px 0 10px;
+      color:#374151;
+    }
+
     .row{
-      display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,42%);
-      gap:8px;align-items:center;margin:10px 0
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(112px,42%);
+      gap:8px;
+      align-items:center;
+      margin:10px 0;
     }
-    .label{font-size:17px;font-weight:700;line-height:1.25}
-    .label small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:3px;line-height:1.35}
+
+    .label{
+      font-size:17px;
+      font-weight:700;
+      line-height:1.25;
+    }
+
+    .label small{
+      display:block;
+      font-size:11px;
+      font-weight:500;
+      color:var(--muted);
+      margin-top:3px;
+      line-height:1.35;
+    }
+
     input{
-      width:100%;min-width:0;height:46px;border:1px solid #cfd4dc;border-radius:10px;
-      font-size:19px;padding:7px 9px;background:#fff;text-align:right;outline:none
+      width:100%;
+      min-width:0;
+      height:46px;
+      border:1px solid #cfd4dc;
+      border-radius:10px;
+      font-size:19px;
+      padding:7px 9px;
+      background:#fff;
+      text-align:right;
+      outline:none;
     }
-    input:focus{border-color:#6b7280;box-shadow:0 0 0 2px rgba(17,24,39,.08)}
+
+    input:focus{
+      border-color:#6b7280;
+      box-shadow:0 0 0 2px rgba(17,24,39,.08);
+    }
+
+    /* 鈔票與硬幣輸入區 */
+
     .cash-source-grid{
-      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
-      margin:4px 0 6px;align-items:start
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+      margin:4px 0 6px;
+      align-items:start;
     }
-    .denom-group{display:grid;gap:7px}
-    .denom-heading{font-size:13px;font-weight:800;color:var(--muted);padding-left:2px;margin-bottom:1px}
+
+    .denom-group{
+      display:grid;
+      gap:7px;
+    }
+
+    .denom-heading{
+      font-size:13px;
+      font-weight:800;
+      color:var(--muted);
+      padding-left:2px;
+      margin-bottom:1px;
+    }
+
     .denom-item{
-      display:grid;grid-template-columns:58px minmax(0,1fr) 22px;gap:5px;align-items:center;
-      padding:7px;border:1px solid #e4e7ec;border-radius:10px;background:#fafafa
+      display:grid;
+      grid-template-columns:58px minmax(0,1fr) 22px;
+      gap:5px;
+      align-items:center;
+      padding:7px;
+      border:1px solid #e4e7ec;
+      border-radius:10px;
+      background:#fafafa;
     }
-    .denom-item label{font-size:14px;font-weight:700;white-space:nowrap}
-    .denom-item input{height:40px;font-size:17px;padding:5px 7px}
-    .unit{font-size:12px;color:var(--muted);white-space:nowrap}
+
+    .denom-item label{
+      font-size:14px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+
+    .denom-item input{
+      height:40px;
+      font-size:17px;
+      padding:5px 7px;
+    }
+
+    .unit{
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+
+    /* 底金與營收左右分欄 */
+
     .float-note{
-      margin-top:6px;padding:8px 4px 2px;font-size:11px;line-height:1.55;color:var(--muted)
+      grid-column:1 / -1;
+      margin-top:5px;
+      padding:8px 4px;
+      font-size:12px;
+      line-height:1.6;
+      color:var(--muted);
     }
-    .float-note strong{color:#4b5563}
-    .expense-name,.refund-name{text-align:left;font-size:16px}
-    .expense-row,.refund-row{
-      display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,38%) 32px;
-      gap:7px;align-items:center;margin:9px 0
+
+    .float-note strong{
+      color:#4b5563;
     }
+
+    .float-plan{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      gap:12px;
+      margin-top:2px;
+    }
+
+    .float-plan-col{
+      min-width:0;
+    }
+
+    .float-plan-title{
+      font-size:12px;
+      font-weight:800;
+      color:#4b5563;
+      margin-bottom:7px;
+      line-height:1.5;
+    }
+
+    .float-plan-right{
+      border-left:1px solid #d1d5db;
+      padding-left:12px;
+    }
+
+    .float-plan-item{
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.85;
+      white-space:nowrap;
+    }
+
+    /* 支出及退費 */
+
+    .expense-name,
+    .refund-name{
+      text-align:left;
+      font-size:16px;
+    }
+
+    .expense-row,
+    .refund-row{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(105px,38%) 32px;
+      gap:7px;
+      align-items:center;
+      margin:9px 0;
+    }
+
     .remove{
-      width:32px;height:42px;border:0;background:transparent;font-size:23px;
-      color:#9ca3af;cursor:pointer;padding:0
+      width:32px;
+      height:42px;
+      border:0;
+      background:transparent;
+      font-size:23px;
+      color:#9ca3af;
+      cursor:pointer;
+      padding:0;
     }
+
     .add{
-      width:100%;min-height:42px;border:1px dashed #9ca3af;border-radius:10px;
-      background:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:3px
+      width:100%;
+      min-height:42px;
+      border:1px dashed #9ca3af;
+      border-radius:10px;
+      background:#fff;
+      font-size:15px;
+      font-weight:600;
+      cursor:pointer;
+      margin-top:3px;
     }
-    .divider{border-top:2px solid #c9ced6;margin:15px 0 11px}
+
+    .divider{
+      border-top:2px solid #c9ced6;
+      margin:15px 0 11px;
+    }
+
     .total-row{
-      display:grid;grid-template-columns:1fr minmax(112px,42%);gap:8px;
-      align-items:center;font-size:19px;font-weight:800;margin-top:6px
+      display:grid;
+      grid-template-columns:1fr minmax(112px,42%);
+      gap:8px;
+      align-items:center;
+      font-size:19px;
+      font-weight:800;
+      margin-top:6px;
     }
+
     .output{
-      min-height:46px;border:1px solid #bfc5ce;border-radius:10px;display:flex;
-      align-items:center;justify-content:flex-end;padding:7px 9px;background:#f9fafb;
-      font-size:21px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+      min-height:46px;
+      border:1px solid #bfc5ce;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      padding:7px 9px;
+      background:#f9fafb;
+      font-size:21px;
+      font-variant-numeric:tabular-nums;
+      overflow-wrap:anywhere;
     }
-    .cash-output{font-weight:800}
+
+    .cash-output{
+      font-weight:800;
+    }
+
+    /* 正負差額 */
+
     .difference{
-      background:#fff;border:2px solid var(--accent);border-radius:14px;padding:12px;
-      margin:12px 0;display:grid;grid-template-columns:1fr minmax(118px,42%);
-      gap:8px;align-items:center
+      background:#fff;
+      border:2px solid var(--accent);
+      border-radius:14px;
+      padding:12px;
+      margin:12px 0;
+      display:grid;
+      grid-template-columns:1fr minmax(118px,42%);
+      gap:8px;
+      align-items:center;
     }
-    .difference .title{font-size:19px;font-weight:800}
-    .difference .sub{font-size:11px;color:var(--muted);margin-top:2px}
-    .difference .value{text-align:right;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+
+    .difference .title{
+      font-size:19px;
+      font-weight:800;
+    }
+
+    .difference .sub{
+      font-size:11px;
+      color:var(--muted);
+      margin-top:2px;
+    }
+
+    .difference .value{
+      text-align:right;
+      font-size:24px;
+      font-weight:900;
+      font-variant-numeric:tabular-nums;
+      overflow-wrap:anywhere;
+    }
+
+    /* 集點卡 */
+
     .card-inline{
-      display:grid;grid-template-columns:auto 56px 18px minmax(92px,1fr);
-      gap:6px;align-items:center;margin:10px 0
+      display:grid;
+      grid-template-columns:auto 56px 18px minmax(92px,1fr);
+      gap:6px;
+      align-items:center;
+      margin:10px 0;
     }
-    .card-inline .label{font-size:17px}
-    .card-inline input{font-size:18px;height:42px;padding:5px 6px}
+
+    .card-inline .label{
+      font-size:17px;
+    }
+
+    .card-inline input{
+      font-size:18px;
+      height:42px;
+      padding:5px 6px;
+    }
+
     .card-amount{
-      min-height:46px;border:1px solid #cfd4dc;border-radius:10px;background:#f9fafb;
-      display:flex;align-items:center;justify-content:flex-end;padding:7px 9px;
-      font-size:19px;font-weight:700;font-variant-numeric:tabular-nums
+      min-height:46px;
+      border:1px solid #cfd4dc;
+      border-radius:10px;
+      background:#f9fafb;
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      padding:7px 9px;
+      font-size:19px;
+      font-weight:700;
+      font-variant-numeric:tabular-nums;
     }
 
-    .summary{padding:14px 12px}
-    .summary-title{font-size:18px;font-weight:900;margin-bottom:8px}
+    /* 謄寫摘要 */
+
+    .summary{
+      padding:14px 12px;
+    }
+
+    .summary-title{
+      font-size:18px;
+      font-weight:900;
+      margin-bottom:8px;
+    }
+
     .summary-line{
-      display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;
-      padding:5px 1px;font-size:16px
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      gap:10px;
+      align-items:baseline;
+      padding:5px 1px;
+      font-size:16px;
     }
-    .summary-line .name{overflow-wrap:anywhere}
-    .summary-line .amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .summary-line.strong{font-size:18px;font-weight:900}
-    .summary-line.small{font-size:14px;color:#4b5563}
-    .summary-rule{border-top:2px solid #6b7280;margin:7px 0 5px}
-    .summary-gap{height:7px}
+
+    .summary-line .name{
+      overflow-wrap:anywhere;
+    }
+
+    .summary-line .amt{
+      font-weight:800;
+      font-variant-numeric:tabular-nums;
+      white-space:nowrap;
+    }
+
+    .summary-line.strong{
+      font-size:18px;
+      font-weight:900;
+    }
+
+    .summary-line.small{
+      font-size:14px;
+      color:#4b5563;
+    }
+
+    .summary-rule{
+      border-top:2px solid #6b7280;
+      margin:7px 0 5px;
+    }
+
+    .summary-gap{
+      height:7px;
+    }
+
     .diff-summary{
-      margin:10px 0 6px;padding:9px 10px;border-radius:10px;background:#f9fafb;
-      display:grid;grid-template-columns:1fr auto;gap:8px;font-size:18px;font-weight:900
+      margin:10px 0 6px;
+      padding:9px 10px;
+      border-radius:10px;
+      background:#f9fafb;
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:8px;
+      font-size:18px;
+      font-weight:900;
     }
 
-    .footer{display:flex;justify-content:center;margin-top:5px}
-    .reset{border:0;background:transparent;color:#6b7280;padding:10px 14px;font-size:14px;cursor:pointer}
-
-    @media (max-width:370px){
-      .wrap{padding-left:8px;padding-right:8px}
-      .card{padding:10px}
-      .cash-source-grid{gap:7px}
-      .denom-item{grid-template-columns:52px minmax(0,1fr) 18px;padding:6px 5px}
-      .denom-item label{font-size:13px}
-      .denom-item input{font-size:16px;padding:4px 5px}
-      .expense-row,.refund-row{grid-template-columns:minmax(0,1fr) 32px}
-      .expense-row .expense-value,.refund-row .refund-value{grid-column:1/2}
-      .expense-row .remove,.refund-row .remove{grid-column:2/3;grid-row:1/3}
-      .card-inline{grid-template-columns:auto 50px 16px minmax(82px,1fr)}
+    .footer{
+      display:flex;
+      justify-content:center;
+      margin-top:5px;
     }
+
+    .reset{
+      border:0;
+      background:transparent;
+      color:#6b7280;
+      padding:10px 14px;
+      font-size:14px;
+      cursor:pointer;
+    }
+
+    /* 小尺寸手機 */
+
+    @media(max-width:370px){
+
+      .wrap{
+        padding-left:8px;
+        padding-right:8px;
+      }
+
+      .card{
+        padding:10px;
+      }
+
+      .cash-source-grid{
+        gap:7px;
+      }
+
+      .denom-item{
+        grid-template-columns:52px minmax(0,1fr) 18px;
+        padding:6px 5px;
+      }
+
+      .denom-item label{
+        font-size:13px;
+      }
+
+      .denom-item input{
+        font-size:16px;
+        padding:4px 5px;
+      }
+
+      .expense-row,
+      .refund-row{
+        grid-template-columns:minmax(0,1fr) 32px;
+      }
+
+      .expense-row .expense-value,
+      .refund-row .refund-value{
+        grid-column:1/2;
+      }
+
+      .expense-row .remove,
+      .refund-row .remove{
+        grid-column:2/3;
+        grid-row:1/3;
+      }
+
+      .card-inline{
+        grid-template-columns:auto 50px 16px minmax(82px,1fr);
+      }
+
+      .float-plan{
+        gap:8px;
+      }
+
+      .float-plan-right{
+        padding-left:8px;
+      }
+
+      .float-plan-title{
+        font-size:11px;
+      }
+
+      .float-plan-item{
+        font-size:12px;
+      }
+
+    }
+
   </style>
 </head>
 
 <body>
+
 <main class="wrap">
 
   <h1>每日對帳</h1>
 
   <section class="card">
 
-    <div class="section-title">Cash 金額來源</div>
+    <div class="section-title">
+      Cash 金額來源
+    </div>
 
     <div class="cash-source-grid">
+
+      <!-- 左側鈔票 -->
 
       <div class="denom-group">
 
@@ -163,11 +532,9 @@
           <span class="unit">張</span>
         </div>
 
-        <div class="float-note" id="floatAdvice">
-          輸入現金數量後，這裡會顯示建議放回收銀機的 5,000 元底金。
-        </div>
-
       </div>
+
+      <!-- 右側硬幣 -->
 
       <div class="denom-group">
 
@@ -199,20 +566,47 @@
 
       </div>
 
+      <!-- 底金與營收建議 -->
+
+      <div class="float-note" id="floatAdvice">
+        輸入現金數量後，將自動計算底金及營收。
+      </div>
+
     </div>
 
+    <!-- Cash -->
+
     <div class="row">
+
       <div class="label">
         Cash
-        <small>（當日營收／實收現金，已扣除收銀機底金 5,000）</small>
+        <small>
+          （當日營收／實收現金，已扣除收銀機底金 5,000）
+        </small>
       </div>
-      <div class="output cash-output" id="cash">0</div>
+
+      <div class="output cash-output" id="cash">
+        0
+      </div>
+
     </div>
 
+    <!-- LINE Pay -->
+
     <div class="row">
+
       <div class="label">LINE Pay</div>
-      <input id="linepay" inputmode="decimal" placeholder="0">
+
+      <input
+        id="linepay"
+        inputmode="decimal"
+        placeholder="0"
+        aria-label="LINE Pay 金額"
+      >
+
     </div>
+
+    <!-- 支出 -->
 
     <div id="expenses"></div>
 
@@ -223,44 +617,70 @@
     <div class="divider"></div>
 
     <div class="total-row">
+
       <div>金額</div>
+
       <div class="output" id="topTotal">0</div>
+
     </div>
 
   </section>
 
+  <!-- 正負差額 -->
 
   <section class="difference">
 
     <div>
+
       <div class="title">正負</div>
-      <div class="sub">上方金額 − 下方金額</div>
+
+      <div class="sub">
+        上方金額 − 下方金額
+      </div>
+
     </div>
 
     <div class="value" id="difference">0</div>
 
   </section>
 
+  <!-- 財務帳 -->
 
   <section class="card">
 
     <div class="row">
 
       <div class="label">
+
         財務帳金額
-        <small>（印出財務帳結帳單上的「現金金額」）</small>
+
+        <small>
+          （印出財務帳結帳單上的「現金金額」）
+        </small>
+
       </div>
 
-      <input id="finance" inputmode="decimal" placeholder="0">
+      <input
+        id="finance"
+        inputmode="decimal"
+        placeholder="0"
+        aria-label="財務帳金額"
+      >
 
     </div>
 
+    <!-- 集點卡 -->
 
     <div class="card-inline">
 
       <div class="label">集點卡</div>
 
-      <input id="cards" inputmode="numeric" placeholder="0">
+      <input
+        id="cards"
+        inputmode="numeric"
+        placeholder="0"
+        aria-label="集點卡張數"
+      >
 
       <div class="unit">張</div>
 
@@ -268,6 +688,7 @@
 
     </div>
 
+    <!-- 退費 -->
 
     <div id="refunds"></div>
 
@@ -275,35 +696,41 @@
       ＋ 增加退費欄位
     </button>
 
-
     <div class="divider"></div>
 
     <div class="total-row">
+
       <div>金額</div>
+
       <div class="output" id="bottomTotal">0</div>
+
     </div>
 
   </section>
 
+  <!-- 謄寫摘要 -->
 
   <section class="card summary">
 
-    <div class="summary-title">謄寫摘要</div>
-
+    <div class="summary-title">
+      謄寫摘要
+    </div>
 
     <div class="summary-line">
 
       <div class="name">
+
         Cash 金額
+
         <span style="font-size:12px;color:var(--muted)">
           （不包含 5,000）
         </span>
+
       </div>
 
       <div class="amt" id="sCash">0</div>
 
     </div>
-
 
     <div class="summary-line">
 
@@ -313,9 +740,7 @@
 
     </div>
 
-
     <div class="summary-rule"></div>
-
 
     <div class="summary-line strong">
 
@@ -325,12 +750,9 @@
 
     </div>
 
-
     <div id="summaryExpenses"></div>
 
-
     <div class="summary-rule"></div>
-
 
     <div class="summary-line strong">
 
@@ -340,7 +762,6 @@
 
     </div>
 
-
     <div class="diff-summary">
 
       <div id="sDiffLabel">多 or 少</div>
@@ -349,9 +770,7 @@
 
     </div>
 
-
     <div class="summary-gap"></div>
-
 
     <div class="summary-line">
 
@@ -361,9 +780,7 @@
 
     </div>
 
-
     <div class="summary-rule"></div>
-
 
     <div class="summary-line strong">
 
@@ -375,12 +792,9 @@
 
     </div>
 
-
     <div id="summaryRefunds"></div>
 
-
     <div class="summary-rule"></div>
-
 
     <div class="summary-line strong">
 
@@ -392,7 +806,6 @@
 
   </section>
 
-
   <div class="footer">
 
     <button class="reset" id="reset" type="button">
@@ -402,7 +815,6 @@
   </div>
 
 </main>
-
 
 <script>
 
@@ -414,6 +826,14 @@ const refunds = $('refunds');
 let expenseCount = 0;
 let refundCount = 0;
 
+const FLOAT_TARGET = 5000;
+
+const DENOMS = [
+  1000,500,100,50,10,5,1
+];
+
+
+/* 數字處理 */
 
 const num = v => {
 
@@ -428,8 +848,14 @@ const num = v => {
 };
 
 
-const count = v =>
-  Math.max(0, Math.floor(num(v)));
+const count = v => {
+
+  return Math.max(
+    0,
+    Math.floor(num(v))
+  );
+
+};
 
 
 const money = n => {
@@ -441,14 +867,17 @@ const money = n => {
 
   return rounded.toLocaleString(
     'zh-TW',
-    { maximumFractionDigits:2 }
+    {
+      maximumFractionDigits:2
+    }
   );
 
 };
 
 
+/* 新增支出 */
 
-function addExpense(name=''){
+function addExpense(){
 
   expenseCount++;
 
@@ -463,53 +892,52 @@ function addExpense(name=''){
       class="expense-name"
       type="text"
       placeholder="支出${expenseCount}"
-      value="${name}"
+      aria-label="支出名稱"
     >
 
     <input
       class="expense-value"
       inputmode="decimal"
       placeholder="0"
+      aria-label="支出金額"
     >
 
     <button
       class="remove"
       type="button"
+      aria-label="刪除支出"
     >
       ×
     </button>
 
   `;
 
-
   row
     .querySelector('.expense-name')
     .addEventListener('input',calc);
-
 
   row
     .querySelector('.expense-value')
     .addEventListener('input',calc);
 
-
   row
     .querySelector('.remove')
-    .addEventListener(
-      'click',
-      ()=>{
-        row.remove();
-        calc();
-      }
-    );
+    .addEventListener('click',()=>{
 
+      row.remove();
+
+      calc();
+
+    });
 
   expenses.appendChild(row);
 
 }
 
 
+/* 新增退費 */
 
-function addRefund(name=''){
+function addRefund(){
 
   refundCount++;
 
@@ -524,118 +952,114 @@ function addRefund(name=''){
       class="refund-name"
       type="text"
       placeholder="退費${refundCount}"
-      value="${name}"
+      aria-label="退費名稱"
     >
 
     <input
       class="refund-value"
       inputmode="decimal"
       placeholder="0"
+      aria-label="退費金額"
     >
 
     <button
       class="remove"
       type="button"
+      aria-label="刪除退費"
     >
       ×
     </button>
 
   `;
 
-
   row
     .querySelector('.refund-name')
     .addEventListener('input',calc);
-
 
   row
     .querySelector('.refund-value')
     .addEventListener('input',calc);
 
-
   row
     .querySelector('.remove')
-    .addEventListener(
-      'click',
-      ()=>{
-        row.remove();
-        calc();
-      }
-    );
+    .addEventListener('click',()=>{
 
+      row.remove();
+
+      calc();
+
+    });
 
   refunds.appendChild(row);
 
 }
 
 
+/* 取得所有現金面額數量 */
 
-/* =========================
-   底金 5000 計算
-   =========================
+function getAvailableCash(){
 
-   規則：
+  const avail = {};
 
-   1000 元：
-   不放回、不顯示
+  for(const d of DENOMS){
 
-   500 元：
-   有至少 3 張時
-   優先保留 3～5 張
+    avail[d] =
+      count($('d'+d).value);
 
-   如果完全沒有：
-   0 張
+  }
 
-   如果只有 1～2 張：
-   目前會把現有的留下
+  return avail;
 
-   100 元：
-   沒有限制
+}
 
-   硬幣：
-   50 / 10 / 5 / 1
-   盡量全部保留在收銀機
+
+/* ==========================
+   硬幣分配計算
+   ==========================
+
+   依實際輸入的硬幣數量，
+   計算所有可湊出的硬幣金額。
+
+   相同金額時，
+   優先選擇保留較多枚硬幣的組合。
 
 */
 
 
 function buildCoinDP(avail){
 
-  const target = 5000;
+  const target = FLOAT_TARGET;
 
-  let dp =
-    Array(target + 1)
-      .fill(null);
-
+  const dp =
+    Array(target+1).fill(null);
 
   dp[0] = {
+
     count:0,
+
     picks:{
       50:0,
       10:0,
       5:0,
       1:0
     }
+
   };
 
+  const coinDenoms = [
+    50,10,5,1
+  ];
 
-  const denoms =
-    [50,10,5,1];
+  for(const d of coinDenoms){
 
+    let qty = Math.min(
+      avail[d],
+      Math.floor(target/d)
+    );
 
-  for(const d of denoms){
-
-    let qty =
-      Math.min(
-        avail[d],
-        Math.floor(target / d)
-      );
-
-
-    let bundles = [];
+    const bundles = [];
 
     let k = 1;
-
 
     while(qty > 0){
 
@@ -650,12 +1074,9 @@ function buildCoinDP(avail){
 
     }
 
-
     for(const bundle of bundles){
 
-      const value =
-        bundle * d;
-
+      const value = bundle*d;
 
       for(
         let s = target;
@@ -663,34 +1084,32 @@ function buildCoinDP(avail){
         s--
       ){
 
-        if(dp[s-value]){
+        if(!dp[s-value])
+          continue;
 
-          const candidateCount =
-            dp[s-value].count
-            + bundle;
+        const candidateCount =
+          dp[s-value].count
+          + bundle;
 
+        if(
+          !dp[s]
+          ||
+          candidateCount > dp[s].count
+        ){
 
-          if(
-            !dp[s]
-            ||
-            candidateCount
-            >
-            dp[s].count
-          ){
+          const picks = {
+            ...dp[s-value].picks
+          };
 
-            const picks =
-              {...dp[s-value].picks};
+          picks[d] += bundle;
 
+          dp[s] = {
 
-            picks[d] += bundle;
+            count:candidateCount,
 
+            picks
 
-            dp[s] = {
-              count:candidateCount,
-              picks
-            };
-
-          }
+          };
 
         }
 
@@ -700,148 +1119,104 @@ function buildCoinDP(avail){
 
   }
 
-
   return dp;
 
 }
 
 
+/* ==========================
+   建議保留 5000 元底金
+   ==========================
 
-function getFloatPlan(){
+   1000 元：
+   完全不保留。
 
-  const avail = {
+   500 元：
+   優先保留 3 張。
 
-    500:
-      count(
-        $('d500').value
-      ),
+   如果只有 1～2 張，
+   則全部保留。
 
-    100:
-      count(
-        $('d100').value
-      ),
+   如果完全沒有，
+   則保留 0 張。
 
-    50:
-      count(
-        $('d50').value
-      ),
+   只有 3 張無法湊足 5000 時，
+   才會使用 4 張或 5 張。
 
-    10:
-      count(
-        $('d10').value
-      ),
+   100 元：
+   不限制張數。
 
-    5:
-      count(
-        $('d5').value
-      ),
+   硬幣：
+   盡量保留在收銀機內。
 
-    1:
-      count(
-        $('d1').value
-      )
+*/
 
-  };
 
+function getFloatPlan(avail){
 
   const dp =
     buildCoinDP(avail);
 
+  const preferred500 = [];
 
-  /*
-    500 元：
+  if(avail[500] < 3){
 
-    完全沒有 -> 0
-
-    只有 1~2 張 -> 留現有
-
-    3 張以上 -> 至少 3 張
-
-  */
-
-  let min500 = 0;
-
-
-  if(avail[500] === 0){
-
-    min500 = 0;
-
-  }else if(avail[500] < 3){
-
-    min500 =
-      avail[500];
+    preferred500.push(
+      avail[500]
+    );
 
   }else{
 
-    min500 = 3;
+    preferred500.push(3);
+
+    if(avail[500] >= 4){
+
+      preferred500.push(4);
+
+    }
+
+    if(avail[500] >= 5){
+
+      preferred500.push(5);
+
+    }
 
   }
 
+  for(const b500 of preferred500){
 
-  for(
-    let coinValue = 5000;
-    coinValue >= 0;
-    coinValue--
-  ){
-
-    if(!dp[coinValue])
-      continue;
-
-
-    const billValue =
-      5000 - coinValue;
-
-
-    if(
-      billValue % 100 !== 0
-    )
-      continue;
-
-
-    const max500 =
-      Math.min(
-        5,
-        avail[500],
-        Math.floor(
-          billValue / 500
-        )
-      );
-
+    const after500 =
+      FLOAT_TARGET - b500*500;
 
     for(
-      let b500 = max500;
-      b500 >= min500;
-      b500--
+      let coinValue = after500;
+      coinValue >= 0;
+      coinValue--
     ){
 
-      const rest =
-        billValue
-        -
-        b500 * 500;
-
-
-      if(
-        rest % 100 !== 0
-      )
+      if(!dp[coinValue])
         continue;
 
+      const rest =
+        after500 - coinValue;
+
+      if(rest % 100 !== 0)
+        continue;
 
       const b100 =
-        rest / 100;
+        rest/100;
 
-
-      if(
-        b100 <=
-        avail[100]
-      ){
+      if(b100 <= avail[100]){
 
         return {
 
           ok:true,
 
-          total:5000,
+          total:FLOAT_TARGET,
 
           picks:{
+
+            1000:0,
 
             500:b500,
 
@@ -859,30 +1234,62 @@ function getFloatPlan(){
 
   }
 
-
   return {
+
     ok:false
+
   };
 
 }
 
 
+/* ==========================
+   顯示底金及營收
+   ==========================
 
-function renderFloatAdvice(totalCash){
+   左側：
+   建議放回收銀機 5000
+   不顯示 1000 元。
+
+   右側：
+   營收
+   包含所有 1000 元鈔票。
+
+   不顯示「剩」字。
+
+*/
+
+
+function renderFloatAdvice(totalCash,avail){
 
   const el =
     $('floatAdvice');
 
+  const hasInput =
+    DENOMS.some(
+      d => $('d'+d).value.trim() !== ''
+    );
 
-  if(totalCash < 5000){
+  if(!hasInput){
+
+    el.textContent =
+      '輸入現金數量後，將自動計算底金及營收。';
+
+    return;
+
+  }
+
+  if(totalCash < FLOAT_TARGET){
 
     el.innerHTML = `
 
       目前現金只有
-      <strong>${money(totalCash)}</strong>，
+      <strong>${money(totalCash)}</strong> 元，
+
       不足 5,000 元底金，
+
       還差
-      <strong>${money(5000-totalCash)}</strong>。
+      <strong>${money(FLOAT_TARGET-totalCash)}</strong> 元。
 
     `;
 
@@ -890,19 +1297,20 @@ function renderFloatAdvice(totalCash){
 
   }
 
-
   const plan =
-    getFloatPlan();
-
+    getFloatPlan(avail);
 
   if(!plan.ok){
 
     el.innerHTML = `
 
-      目前輸入的面額
-      無法依照規則
+      目前輸入的面額無法依照規則
+
       剛好湊成
-      <strong>5,000 元</strong>。
+
+      <strong>5,000 元底金</strong>，
+
+      請先兌換適合找零的鈔票或硬幣。
 
     `;
 
@@ -910,46 +1318,107 @@ function renderFloatAdvice(totalCash){
 
   }
 
-
   const p =
     plan.picks;
 
+  const remain = {};
+
+  for(const d of DENOMS){
+
+    remain[d] =
+      avail[d] - (p[d] || 0);
+
+  }
+
+  /* 左側底金面額 */
+
+  const leftDenoms = [
+    500,100,50,10,5,1
+  ];
+
+  const leftHTML =
+    leftDenoms.map(d=>{
+
+      const unit =
+        d >= 100 ? '張' : '枚';
+
+      return `
+
+        <div class="float-plan-item">
+
+          ${d} 元：${p[d]} ${unit}
+
+        </div>
+
+      `;
+
+    }).join('');
+
+
+  /* 右側營收面額 */
+
+  const rightDenoms = [
+    1000,500,100,50,10,5,1
+  ];
+
+  const rightHTML =
+    rightDenoms.map(d=>{
+
+      const unit =
+        d >= 100 ? '張' : '枚';
+
+      return `
+
+        <div class="float-plan-item">
+
+          ${d} 元：${remain[d]} ${unit}
+
+        </div>
+
+      `;
+
+    }).join('');
+
+
+  /* 左右分欄 */
 
   el.innerHTML = `
 
-    <strong>
-      建議放回收銀機 5,000：
-    </strong>
+    <div class="float-plan">
 
-    <br>
+      <div class="float-plan-col">
 
-    500 元：${p[500]} 張
+        <div class="float-plan-title">
 
-    <br>
+          建議放回收銀機 5,000：
 
-    100 元：${p[100]} 張
+        </div>
 
-    <br>
+        ${leftHTML}
 
-    50 元：${p[50]} 枚
+      </div>
 
-    <br>
 
-    10 元：${p[10]} 枚
+      <div class="float-plan-col float-plan-right">
 
-    <br>
+        <div class="float-plan-title">
 
-    5 元：${p[5]} 枚
+          營收：
 
-    <br>
+        </div>
 
-    1 元：${p[1]} 枚
+        ${rightHTML}
+
+      </div>
+
+    </div>
 
   `;
 
 }
 
 
+/* 謄寫摘要：支出及退費項目 */
 
 function renderSummaryRows(
   containerId,
@@ -962,238 +1431,192 @@ function renderSummaryRows(
   const box =
     $(containerId);
 
-
   box.innerHTML = '';
 
+  const rows = [
+    ...document.querySelectorAll(selector)
+  ];
 
-  const rows =
-    [
-      ...document.querySelectorAll(
-        selector
-      )
-    ];
+  rows.forEach((row,index)=>{
 
+    const nameEl =
+      row.querySelector(nameSelector);
 
-  rows.forEach(
-    (row,index)=>{
+    const valueEl =
+      row.querySelector(valueSelector);
 
-      const nameEl =
-        row.querySelector(
-          nameSelector
-        );
+    const value =
+      num(valueEl.value);
 
+    if(
+      value === 0
+      &&
+      !nameEl.value.trim()
+    ){
 
-      const valueEl =
-        row.querySelector(
-          valueSelector
-        );
-
-
-      const value =
-        num(
-          valueEl?.value
-        );
-
-
-      if(
-        value === 0
-        &&
-        !nameEl?.value.trim()
-      )
-        return;
-
-
-      const div =
-        document.createElement(
-          'div'
-        );
-
-
-      div.className =
-        'summary-line small';
-
-
-      const name =
-        nameEl?.value.trim()
-        ||
-        `${fallback}${index+1}`;
-
-
-      div.innerHTML = `
-
-        <div class="name"></div>
-
-        <div class="amt">
-          ${money(value)}
-        </div>
-
-      `;
-
-
-      div
-        .querySelector('.name')
-        .textContent =
-        name;
-
-
-      box.appendChild(div);
+      return;
 
     }
-  );
+
+    const name =
+      nameEl.value.trim()
+      ||
+      `${fallback}${index+1}`;
+
+    const div =
+      document.createElement('div');
+
+    div.className =
+      'summary-line small';
+
+    div.innerHTML = `
+
+      <div class="name"></div>
+
+      <div class="amt">
+        ${money(value)}
+      </div>
+
+    `;
+
+    div
+      .querySelector('.name')
+      .textContent = name;
+
+    box.appendChild(div);
+
+  });
 
 }
 
 
+/* ==========================
+   每日對帳計算
+   ========================== */
 
 function calc(){
 
+  const avail =
+    getAvailableCash();
+
   const totalCash =
-
-    count(
-      $('d1000').value
-    ) * 1000
-
-    +
-
-    count(
-      $('d500').value
-    ) * 500
-
-    +
-
-    count(
-      $('d100').value
-    ) * 100
-
-    +
-
-    count(
-      $('d50').value
-    ) * 50
-
-    +
-
-    count(
-      $('d10').value
-    ) * 10
-
-    +
-
-    count(
-      $('d5').value
-    ) * 5
-
-    +
-
-    count(
-      $('d1').value
-    );
-
-
-  renderFloatAdvice(
-    totalCash
-  );
-
-
-  const cash =
-    totalCash - 5000;
-
-
-  const linepay =
-    num(
-      $('linepay').value
-    );
-
-
-  const expenseSum =
-
-    [
-      ...document.querySelectorAll(
-        '.expense-value'
-      )
-    ]
-
-    .reduce(
-      (sum,el)=>
-        sum + num(el.value),
+    DENOMS.reduce(
+      (sum,d)=>
+        sum + avail[d]*d,
       0
     );
 
+  renderFloatAdvice(
+    totalCash,
+    avail
+  );
+
+
+  /* Cash 扣除 5000 元底金 */
+
+  const cash =
+    totalCash - FLOAT_TARGET;
+
+
+  /* LINE Pay */
+
+  const linepay =
+    num($('linepay').value);
+
+
+  /* 支出加總 */
+
+  const expenseSum = [
+
+    ...document.querySelectorAll(
+      '.expense-value'
+    )
+
+  ].reduce(
+
+    (sum,el)=>
+      sum + num(el.value),
+
+    0
+
+  );
+
+
+  /* Cash + LINE Pay */
 
   const baseTotal =
     cash + linepay;
 
 
+  /* 加回所有支出 */
+
   const topFinal =
     baseTotal + expenseSum;
 
 
+  /* 財務帳 */
 
   const finance =
-    num(
-      $('finance').value
-    );
+    num($('finance').value);
 
+
+  /* 集點卡每張 50 元 */
 
   const cardCount =
-    count(
-      $('cards').value
-    );
-
+    count($('cards').value);
 
   const cardAmount =
-    cardCount * 50;
-
+    cardCount*50;
 
   const financeAfterCard =
     finance - cardAmount;
 
 
+  /* 退費金額 */
 
-  const refundSum =
+  const refundSum = [
 
-    [
-      ...document.querySelectorAll(
-        '.refund-value'
-      )
-    ]
+    ...document.querySelectorAll(
+      '.refund-value'
+    )
 
-    .reduce(
-      (sum,el)=>
-        sum + num(el.value),
-      0
-    );
+  ].reduce(
 
+    (sum,el)=>
+      sum + num(el.value),
+
+    0
+
+  );
+
+
+  /* 維持原本退費計算方式 */
 
   const bottomFinal =
-    financeAfterCard
-    +
-    refundSum;
+    financeAfterCard + refundSum;
 
+
+  /* 正負差額 */
 
   const diff =
-    topFinal
-    -
-    bottomFinal;
+    Math.round(
+      (topFinal-bottomFinal)*100
+    ) / 100;
 
 
+  /* 更新主要畫面 */
 
   $('cash').textContent =
     money(cash);
 
-
   $('topTotal').textContent =
     money(topFinal);
-
 
   $('cardAmount').textContent =
     money(cardAmount);
 
-
   $('bottomTotal').textContent =
     money(bottomFinal);
-
-
 
   $('difference').textContent =
 
@@ -1221,141 +1644,197 @@ function calc(){
     'var(--bad)';
 
 
+  /* 更新謄寫摘要 */
 
   $('sCash').textContent =
     money(cash);
 
-
   $('sLinepay').textContent =
     money(linepay);
-
 
   $('sBaseTotal').textContent =
     money(baseTotal);
 
-
   $('sTopFinal').textContent =
     money(topFinal);
-
 
   $('sCard').textContent =
     money(cardAmount);
 
-
   $('sFinanceAfterCard').textContent =
     money(financeAfterCard);
-
 
   $('sBottomFinal').textContent =
     money(bottomFinal);
 
 
+  /* 顯示支出項目 */
 
   renderSummaryRows(
+
     'summaryExpenses',
+
     '.expense-row',
+
     '.expense-name',
+
     '.expense-value',
+
     '支出'
+
   );
 
+
+  /* 顯示退費項目 */
 
   renderSummaryRows(
+
     'summaryRefunds',
+
     '.refund-row',
+
     '.refund-name',
+
     '.refund-value',
+
     '退費'
+
   );
 
 
+  /* 多或少 */
 
   const label =
     $('sDiffLabel');
 
-
   const value =
     $('sDiff');
-
 
   if(diff > 0){
 
     label.textContent =
       '多';
 
-
     value.textContent =
       money(diff);
-
 
     value.style.color =
       'var(--bad)';
 
-  }
-
-  else if(diff < 0){
+  }else if(diff < 0){
 
     label.textContent =
       '少';
 
-
     value.textContent =
-      money(
-        Math.abs(diff)
-      );
-
+      money(Math.abs(diff));
 
     value.style.color =
       'var(--bad)';
 
-  }
-
-  else{
+  }else{
 
     label.textContent =
       '多 or 少';
 
-
     value.textContent =
       '0';
-
 
     value.style.color =
       'var(--ok)';
 
   }
 
+
+  /* 尚未輸入現金時，避免顯示 -5000 */
+
+  const hasCashInput =
+    DENOMS.some(
+      d => $('d'+d).value.trim() !== ''
+    );
+
+  if(!hasCashInput){
+
+    $('cash').textContent = '—';
+
+    $('topTotal').textContent = '—';
+
+    $('difference').textContent = '—';
+
+    $('difference').style.color =
+      'var(--muted)';
+
+    $('sCash').textContent = '—';
+
+    $('sBaseTotal').textContent = '—';
+
+    $('sTopFinal').textContent = '—';
+
+    $('sDiffLabel').textContent =
+      '多 or 少';
+
+    $('sDiff').textContent = '—';
+
+    $('sDiff').style.color =
+      'var(--muted)';
+
+  }
+
 }
 
 
+/* ==========================
+   輸入事件
+   ========================== */
+
+
+/* 鈔票及硬幣只能輸入整數 */
 
 document
-  .querySelectorAll(
-    '.denom'
-  )
-  .forEach(
-    el =>
-      el.addEventListener(
-        'input',
-        calc
-      )
-  );
+  .querySelectorAll('.denom')
+  .forEach(el=>{
 
+    el.addEventListener('input',()=>{
+
+      el.value =
+        el.value.replace(/[^0-9]/g,'');
+
+      calc();
+
+    });
+
+  });
+
+
+/* 集點卡只能輸入整數 */
+
+$('cards')
+  .addEventListener('input',()=>{
+
+    $('cards').value =
+      $('cards').value.replace(/[^0-9]/g,'');
+
+    calc();
+
+  });
+
+
+/* LINE Pay 及財務帳 */
 
 [
   'linepay',
-  'finance',
-  'cards'
-]
-.forEach(
-  id =>
-    $(id)
-      .addEventListener(
-        'input',
-        calc
-      )
-);
+  'finance'
+].forEach(id=>{
 
+  $(id).addEventListener(
+    'input',
+    calc
+  );
+
+});
+
+
+/* 新增支出 */
 
 $('addExpense')
   .addEventListener(
@@ -1364,6 +1843,8 @@ $('addExpense')
   );
 
 
+/* 新增退費 */
+
 $('addRefund')
   .addEventListener(
     'click',
@@ -1371,54 +1852,51 @@ $('addRefund')
   );
 
 
+/* 清空全部 */
+
 $('reset')
-  .addEventListener(
-    'click',
-    ()=>{
+  .addEventListener('click',()=>{
 
-      document
-        .querySelectorAll(
-          '.denom'
-        )
-        .forEach(
-          el =>
-            el.value = ''
-        );
+    document
+      .querySelectorAll('.denom')
+      .forEach(el=>{
 
+        el.value = '';
 
-      [
-        'linepay',
-        'finance',
-        'cards'
-      ]
-      .forEach(
-        id =>
-          $(id).value = ''
-      );
+      });
 
+    [
+      'linepay',
+      'finance',
+      'cards'
+    ].forEach(id=>{
 
-      expenses.innerHTML = '';
+      $(id).value = '';
 
-      refunds.innerHTML = '';
+    });
 
-      expenseCount = 0;
+    expenses.innerHTML = '';
 
-      refundCount = 0;
+    refunds.innerHTML = '';
 
+    expenseCount = 0;
 
-      addExpense('');
+    refundCount = 0;
 
-      addRefund('');
+    addExpense();
 
-      calc();
+    addRefund();
 
-    }
-  );
+    calc();
+
+  });
 
 
-addExpense('');
+/* 預設一欄支出、一欄退費 */
 
-addRefund('');
+addExpense();
+
+addRefund();
 
 calc();
 
